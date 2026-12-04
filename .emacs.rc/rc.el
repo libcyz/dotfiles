@@ -6,7 +6,8 @@
 (setq package-archives
       '(("gnu"    . "https://elpa.gnu.org/packages/")
         ("nongnu" . "https://elpa.nongnu.org/nongnu/")
-        ("melpa"  . "https://melpa.org/packages/")))
+        ("melpa"  . "https://melpa.org/packages/")
+        ("etaf"   . "https://etaf.top/packages/")))
 
 (defvar rc/package-contents-refreshed nil)
 

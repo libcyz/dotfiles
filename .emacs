@@ -20,7 +20,7 @@
 (column-number-mode 1)
 (show-paren-mode 1)
 
-(set-face-attribute 'default nil :height 120)
+(set-face-attribute 'default nil :family "Source Code Pro" :height 120)
 
 ;; C-x C-+ / C-x C-- 改全局字体，换 buffer 后仍然有效
 ;; 内置 global-text-scale-adjust 连按不认 C-+，包一层把 Ctrl 连按补上
@@ -213,14 +213,12 @@
 (rc/require 'markdown-mode)
 (setq markdown-fontify-code-blocks-natively t)
 
-;; C-c m：表格按像素对齐（中英混排也齐），竖线和分隔行画成细线；再按一次关闭
-;; 默认不开，编辑时看到的就是原始文本
-(rc/require 'valign)
-(setq valign-fancy-bar t)
+;;; etaf-md：在 Emacs 缓冲区里渲染 Markdown，不开浏览器
+;; C-c m：源文件留在左边，右边实时预览；再按一次关闭预览
+;; 预览里按 q 关闭，t 换主题，e 跳回源文件对应行
+(rc/require 'etaf-md)
 (with-eval-after-load 'markdown-mode
-  (define-key markdown-mode-map (kbd "C-c m") 'valign-mode))
-(with-eval-after-load 'org
-  (define-key org-mode-map (kbd "C-c m") 'valign-mode))
+  (define-key markdown-mode-map (kbd "C-c m") 'etaf-md-preview))
 
 ;;; vterm：Windows 上用不了
 (unless (eq system-type 'windows-nt)
