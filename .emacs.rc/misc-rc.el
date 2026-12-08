@@ -69,7 +69,11 @@
 (defun rc/unfill-paragraph ()
   "把当前段落的多行合并成一行（fill-paragraph 的逆操作）。"
   (interactive)
-  (let ((fill-column 90002000))
+  ;; c-ts-mode 把 fill-paragraph-function 设成只填充注释，
+
+  (let ((fill-column 90002000)
+        (fill-paragraph-function nil)
+        (adaptive-fill-mode nil))
     (fill-paragraph nil)))
 
 (global-set-key (kbd "C-c M-q") #'rc/unfill-paragraph)
@@ -78,6 +82,10 @@
   "把当前 buffer 的文件路径放进剪贴板。"
   (interactive)
   (let ((filename (buffer-file-name)))
-    (when filename
-      (kill-new filename)
-      (message filename))))
+    (if filename
+        (progn
+          (kill-new filename)
+          (message filename))
+      (message "当前 buffer 没有对应文件"))))
+
+(global-set-key (kbd "C-c p") #'rc/put-file-name-on-clipboard)

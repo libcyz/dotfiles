@@ -61,9 +61,11 @@
 ;; C 的大括号风格：默认 gnu 会把单独一行的 { 再缩进一级，换成 bsd
 (setq c-ts-mode-indent-style 'bsd)
 
-;;; tree-sitter：语法高亮改用 *-ts-mode（Emacs 支持 tree-sitter 且 grammar 装了才切换）
+;;; tree-sitter：语法高亮改用 *-ts-mode（Emacs 支持 tree-sitter）
 
-(setq treesit-font-lock-level 3)
+;; 语法高亮调用在第 4 级
+
+(setq treesit-font-lock-level 4)
 
 (dolist (remap '((c . ((c-mode . c-ts-mode)
                        (c-or-c++-mode . c-or-c++-ts-mode)))
@@ -79,22 +81,6 @@
 (rc/require 'drag-stuff)
 (global-set-key (kbd "<M-up>")   'drag-stuff-up)
 (global-set-key (kbd "<M-down>") 'drag-stuff-down)
-
-;;; Whitespace
-;; 空白在编辑时就标出来，保存时顺手删掉行尾空格
-;; 挂在 prog-mode 上：C / Rust / Python / Elisp 等编程模式都覆盖到
-
-;; 默认风格带 space-mark / tab-mark，缩进用 Tab 的话会满屏 » 和 ·
-;; 这里只留颜色标记；想看标记就把 space-mark tab-mark 加回列表
-(setq whitespace-style '(face tabs spaces trailing space-before-tab
-                           indentation empty space-after-tab))
-
-(defun rc/set-up-whitespace-handling ()
-  (interactive)
-  (whitespace-mode 1)
-  (add-to-list 'write-file-functions 'delete-trailing-whitespace))
-
-(add-hook 'prog-mode-hook #'rc/set-up-whitespace-handling)
 
 ;;; Compilation
 ;; M-x compile 的输出按 ANSI 颜色渲染，错误、警告更好认
