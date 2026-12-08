@@ -77,6 +77,30 @@
     (dolist (pair (cdr remap))
       (add-to-list 'major-mode-remap-alist pair))))
 
+;; tree-sitter-c 把 #define 这一行剩余的文字收成 preproc_arg，
+;; 行尾的 // 注释不会变成 comment 节点，所以和宏正文一个颜色。
+;; /* */ 仍然是 comment，不受影响。字符串里的 // 节点不是 preproc_arg，也不会被标成注释。
+(defun rc/c-ts-fontify-preproc-line-comment (limit)
+  "给 #define 行里被吃进宏正文的 // 注释上色。"
+  (let (found)
+    (while (and (not found) (re-search-forward "//" limit t))
+      (let ((start (match-beginning 0))
+            (node (treesit-node-at (match-beginning 0))))
+        (when (and node (equal (treesit-node-type node) "preproc_arg"))
+          (goto-char start)
+          (when (looking-at "//.*")
+            (goto-char (match-end 0))
+            (setq found t)))))
+    found))
+
+(defun rc/c-ts-setup-preproc-comments ()
+  (font-lock-add-keywords
+   nil
+   '((rc/c-ts-fontify-preproc-line-comment (0 font-lock-comment-face t)))))
+
+(add-hook 'c-ts-mode-hook #'rc/c-ts-setup-preproc-comments)
+(add-hook 'c++-ts-mode-hook #'rc/c-ts-setup-preproc-comments)
+
 ;;; Editing
 (rc/require 'drag-stuff)
 (global-set-key (kbd "<M-up>")   'drag-stuff-up)
