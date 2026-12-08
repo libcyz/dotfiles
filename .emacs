@@ -80,6 +80,33 @@
 (global-set-key (kbd "<M-up>")   'drag-stuff-up)
 (global-set-key (kbd "<M-down>") 'drag-stuff-down)
 
+;;; Whitespace
+;; 空白在编辑时就标出来，保存时顺手删掉行尾空格
+;; 挂在 prog-mode 上：C / Rust / Python / Elisp 等编程模式都覆盖到
+
+;; 默认风格带 space-mark / tab-mark，缩进用 Tab 的话会满屏 » 和 ·
+;; 这里只留颜色标记；想看标记就把 space-mark tab-mark 加回列表
+(setq whitespace-style '(face tabs spaces trailing space-before-tab
+                           indentation empty space-after-tab))
+
+(defun rc/set-up-whitespace-handling ()
+  (interactive)
+  (whitespace-mode 1)
+  (add-to-list 'write-file-functions 'delete-trailing-whitespace))
+
+(add-hook 'prog-mode-hook #'rc/set-up-whitespace-handling)
+
+;;; Compilation
+;; M-x compile 的输出按 ANSI 颜色渲染，错误、警告更好认
+(require 'ansi-color)
+
+(defun rc/colorize-compilation-buffer ()
+  (read-only-mode 'toggle)
+  (ansi-color-apply-on-region compilation-filter-start (point))
+  (read-only-mode 'toggle))
+
+(add-hook 'compilation-filter-hook #'rc/colorize-compilation-buffer)
+
 ;;; multiple cursors
 (rc/require 'multiple-cursors)
 

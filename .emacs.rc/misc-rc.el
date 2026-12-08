@@ -43,3 +43,41 @@
   (add-to-list 'default-frame-alist '(ns-appearance . dark))
   ;; macOS 自带的 ls 不支持 --dired
   (setq dired-use-ls-dired nil))
+
+;;; 编辑时的小工具
+
+;; 不留 foo~ 备份文件
+(setq make-backup-files nil)
+;; 退出 Emacs 时用 y/n 确认
+(setq confirm-kill-emacs 'y-or-n-p)
+
+(defun rc/duplicate-line ()
+  "复制当前行，光标留在新行同一列。"
+  (interactive)
+  (let ((column (- (point) (line-beginning-position)))
+        (line (let ((s (thing-at-point 'line t)))
+                ;; thing-at-point 会带上行尾换行，插回去前去掉，否则多出空行
+                (if (and s (string-suffix-p "\n" s)) (substring s 0 -1) (or s "")))))
+    (move-end-of-line 1)
+    (newline)
+    (insert line)
+    (move-beginning-of-line 1)
+    (forward-char column)))
+
+(global-set-key (kbd "C-,") #'rc/duplicate-line)
+
+(defun rc/unfill-paragraph ()
+  "把当前段落的多行合并成一行（fill-paragraph 的逆操作）。"
+  (interactive)
+  (let ((fill-column 90002000))
+    (fill-paragraph nil)))
+
+(global-set-key (kbd "C-c M-q") #'rc/unfill-paragraph)
+
+(defun rc/put-file-name-on-clipboard ()
+  "把当前 buffer 的文件路径放进剪贴板。"
+  (interactive)
+  (let ((filename (buffer-file-name)))
+    (when filename
+      (kill-new filename)
+      (message filename))))
