@@ -53,10 +53,13 @@
 (load "~/.emacs.rc/dashboard-rc.el")
 
 ;;; Indentation
-;; 缩进用 Tab，一个 Tab 显示为 4 列宽
-(setq-default indent-tabs-mode t
+;; 缩进用 4 个空格（参考 rexim/dotfiles；Makefile 等模式会自动覆盖为 Tab）
+(setq-default indent-tabs-mode nil
               tab-width 4)
-(setq-default c-basic-offset 4)
+(setq-default c-basic-offset 4
+              c-default-style '((java-mode . "java")
+                                (awk-mode . "awk")
+                                (other . "bsd")))
 (setq c-ts-mode-indent-offset 4)
 ;; C 的大括号风格：默认 gnu 会把单独一行的 { 再缩进一级，换成 bsd
 (setq c-ts-mode-indent-style 'bsd)
@@ -107,21 +110,21 @@
 (global-set-key (kbd "<M-down>") 'drag-stuff-down)
 
 ;;; Whitespace
-;; 编程模式下把空格显示为 ·、Tab 显示为 ····（对应 tab-width 4），行尾空白标红并在保存时自动删掉
+;; 空格显示为 ·、硬 Tab 显示为 »，行尾空白与文末多余空行标色，保存时自动删掉
 ;; 参考 rexim/dotfiles；只保留常用标记，避免满屏干扰色块和行尾 $
 (require 'whitespace)
-(setq whitespace-style '(face spaces tabs trailing space-mark tab-mark)
-      whitespace-display-mappings
-      '((space-mark 32 [?·] [?.])
-        (space-mark 160 [?¤] [?_])
-        (tab-mark 9 [?· ?· ?· ?·] [?. ?. ?. ?.])))
+(setq whitespace-style '(face spaces tabs trailing empty space-mark tab-mark))
 
 (defun rc/set-up-whitespace-handling ()
   (interactive)
   (whitespace-mode 1)
   (add-hook 'before-save-hook #'delete-trailing-whitespace nil t))
 
-(add-hook 'prog-mode-hook #'rc/set-up-whitespace-handling)
+(dolist (hook '(prog-mode-hook
+                markdown-mode-hook
+                yaml-mode-hook
+                conf-mode-hook))
+  (add-hook hook #'rc/set-up-whitespace-handling))
 
 ;;; Compilation
 ;; M-x compile 的输出按 ANSI 颜色渲染，错误、警告更好认
