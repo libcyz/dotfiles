@@ -106,6 +106,23 @@
 (global-set-key (kbd "<M-up>")   'drag-stuff-up)
 (global-set-key (kbd "<M-down>") 'drag-stuff-down)
 
+;;; Whitespace
+;; 编程模式下把空格显示为 ·、Tab 显示为 ····（对应 tab-width 4），行尾空白标红并在保存时自动删掉
+;; 参考 rexim/dotfiles；只保留常用标记，避免满屏干扰色块和行尾 $
+(require 'whitespace)
+(setq whitespace-style '(face spaces tabs trailing space-mark tab-mark)
+      whitespace-display-mappings
+      '((space-mark 32 [?·] [?.])
+        (space-mark 160 [?¤] [?_])
+        (tab-mark 9 [?· ?· ?· ?·] [?. ?. ?. ?.])))
+
+(defun rc/set-up-whitespace-handling ()
+  (interactive)
+  (whitespace-mode 1)
+  (add-hook 'before-save-hook #'delete-trailing-whitespace nil t))
+
+(add-hook 'prog-mode-hook #'rc/set-up-whitespace-handling)
+
 ;;; Compilation
 ;; M-x compile 的输出按 ANSI 颜色渲染，错误、警告更好认
 (require 'ansi-color)
@@ -136,7 +153,7 @@
 ;; 显示隐藏文件，大小用 K/M/G
 (setq dired-listing-switches "-alh")
 
-;;; savehist：记住 M-x 历史，常用命令排在前面
+;;; savehist：记住 minibuffer 历史（compile 命令、搜索记录等）
 (savehist-mode 1)
 
 ;;; ido：M-x、C-x C-f、C-x b 等补全，候选横排显示，C-s / C-r 切换
@@ -148,7 +165,14 @@
 
 (ido-mode 1)
 (ido-everywhere 1)
-(ido-ubiquitous-mode 1)   ; 让 M-x 和其它用 completing-read 的地方也走 ido
+(ido-ubiquitous-mode 1)   ; 让其它用 completing-read 的地方也走 ido
+
+;;; amx：增强 M-x（smex 的维护分支，参考 rexim/dotfiles）
+;; 优先展示最近使用和使用次数最多的命令，历史持久化到 ~/.emacs.d/amx-items
+(rc/require 'amx)
+(require 'amx)
+(setq amx-backend 'ido)
+(amx-mode 1)
 
 ;;; Company
 (rc/require 'company)
