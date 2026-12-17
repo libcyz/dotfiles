@@ -19,6 +19,7 @@
 (when (fboundp 'scroll-bar-mode) (scroll-bar-mode 0))
 (column-number-mode 1)
 (show-paren-mode 1)
+(blink-cursor-mode 0)
 
 (set-face-attribute 'default nil :family "Source Code Pro" :height 120)
 
@@ -44,6 +45,10 @@
 (global-display-line-numbers-mode 1)
 
 (rc/require-theme 'gruber-darker)
+
+;; 覆盖主题默认的黄色光标为淡紫色（同时对新建 frame 生效）
+(set-face-attribute 'cursor nil :background "#857BC1")
+(add-to-list 'default-frame-alist '(cursor-color . "#857BC1"))
 
 (rc/require 'smart-mode-line)
 (setq sml/no-confirm-load-theme t
