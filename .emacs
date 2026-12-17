@@ -181,8 +181,8 @@
 (rc/require 'company)
 (require 'company)
 
-(setq company-minimum-prefix-length 1
-      company-idle-delay 0.1
+(setq company-minimum-prefix-length 2
+      company-idle-delay 0.2
       company-tooltip-align-annotations t
       company-selection-wrap-around t
       company-show-quick-access t)
@@ -290,3 +290,22 @@
 
 (when (file-exists-p custom-file)
   (load custom-file nil t))
+
+;; 优化段：
+;;1. 括号匹配改为 0 延迟，消除视觉上的慢半拍
+(setq show-paren-delay 0)
+
+;; 2. 纯代码/中英文环境关闭双向文本（BiDi）重排计算，显著降低每次击键的重绘开销
+(setq-default bidi-display-reordering 'left-to-right
+              bidi-paragraph-direction 'left-to-right)
+(setq bidi-inhibit-bpa t)
+
+;; 3. 减少滚动和光标移动时的重绘卡顿
+(setq fast-but-imprecise-scrolling t
+      auto-window-vscroll nil
+      redisplay-skip-fontification-on-input t)
+
+;; 4. 用 ultra-scroll 替代原生平滑滚动（会自动启用并接管 pixel-scroll-precision-mode）
+(rc/require 'ultra-scroll)
+(setq scroll-conservatively 3)
+(ultra-scroll-mode 1)
